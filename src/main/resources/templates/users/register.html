@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Registration | PharmaDrugMaster</title>
+
+    <!-- Unified global CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">PharmaDrugMaster</a>       
+    </div>
+</nav>
+
+<div class="container" style="max-width: 600px; margin-top: 60px;">
+    <div class="dashboard-container">
+
+        <h2 class="text-success text-center mb-4">User Registration</h2>
+
+        <div th:if="${errorMessage}" class="alert alert-danger text-center mb-3">
+            [[${errorMessage}]]
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success text-center mb-3">
+            [[${successMessage}]]
+        </div>
+
+        <form th:action="@{/users/register}" method="post" th:object="${user}">
+
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" th:field="*{fullName}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" th:field="*{email}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" th:field="*{username}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" th:field="*{password}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Role</label>
+                <select name="role" class="form-select">
+                    <option value="ADMIN">Admin</option>
+                    <option value="PHARMACIST" selected>Pharmacist</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
+
+        <p class="text-center mt-3">
+            Already have an account? <a th:href="@{/users/login}">Login here</a>
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

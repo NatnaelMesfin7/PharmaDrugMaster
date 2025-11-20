@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pharmacist Dashboard</title>
+
+    <!-- Global Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+
+<body>
+
+<!-- ✅ Unified Navbar with Alerts -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+
+        <a class="navbar-brand">PharmaDrugMaster</a>
+
+        <div class="d-flex align-items-center">
+
+            <!-- 🔔 Alert Dropdown (only if there are notifications) -->
+			<div th:if="${not #lists.isEmpty(outOfStock) 
+			            or not #lists.isEmpty(lowStock)
+			            or not #lists.isEmpty(expired)}" class="dropdown me-3">
+
+			    <button class="btn btn-outline-light btn-sm position-relative" data-bs-toggle="dropdown">
+			        <i class="bi bi-bell fs-5"></i>
+			        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+			              th:text="${outOfStock.size() + lowStock.size() + expired.size()}">
+			        </span>
+			    </button>
+
+			    <ul class="dropdown-menu shadow-lg p-2" style="width: 300px;">
+
+			        <!-- 🔴 OUT OF STOCK -->
+			        <li class="dropdown-header text-danger fw-bold d-flex align-items-center">
+			            <i class="bi bi-x-octagon-fill me-2"></i> Out of Stock
+			        </li>
+			        <li th:each="drug : ${outOfStock}">
+			            <a class="dropdown-item text-danger d-flex justify-content-between">
+			                <span><b th:text="${drug.drugName}"></b></span>
+			                <span class="badge bg-danger">0</span>
+			            </a>
+			        </li>
+
+			        <li><hr class="dropdown-divider"></li>
+
+			        <!-- 🟡 LOW STOCK -->
+			        <li class="dropdown-header text-warning fw-bold d-flex align-items-center">
+			            <i class="bi bi-exclamation-triangle-fill me-2"></i> Low Stock
+			        </li>
+			        <li th:each="drug : ${lowStock}">
+			            <a class="dropdown-item text-warning d-flex justify-content-between">
+			                <span><b th:text="${drug.drugName}"></b></span>
+			                <span class="badge bg-warning text-dark"
+			                      th:text="${drug.quantityInStock}"></span>
+			            </a>
+			        </li>
+
+			        <li><hr class="dropdown-divider"></li>
+
+			        <!-- 🚨 EXPIRED DRUGS -->
+			        <li class="dropdown-header text-dark fw-bold d-flex align-items-center">
+			            <i class="bi bi-clock-history text-danger me-2"></i> Expired Drugs
+			        </li>
+			        <li th:each="drug : ${expired}">
+			            <a class="dropdown-item text-danger">
+			                <div class="fw-bold" th:text="${drug.drugName}"></div>
+			                <small>
+			                    <b>Expired:</b>
+			                    <span th:text="${#temporals.format(drug.expiryDate, 'yyyy-MM-dd')}"></span>
+			                </small>
+			            </a>
+			        </li>
+
+			    </ul>
+			</div>
+
+
+            <!-- Welcome Message -->
+            <span class="text-white me-3">
+                Welcome, <b th:text="${username}"></b> | Role: <b th:text="${role}"></b>
+            </span>
+
+            <!-- Logout -->
+            <a href="/logout" class="btn btn-light btn-sm">Logout</a>
+        </div>
+
+    </div>
+</nav>
+
+<!-- ✅ Dashboard Container -->
+<div class="container mt-5 dashboard-container">
+
+    <div class="dashboard-header">
+        <h2>Pharmacist Dashboard</h2>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="row g-4">
+
+        <!-- Manage Drugs -->
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <h5 class="text-success fw-bold">Manage Drugs</h5>
+                <p>View, add, edit, or remove drugs from inventory.</p>
+                <a th:href="@{/drugs}" class="btn btn-primary btn-sm">Go</a>
+            </div>
+        </div>
+
+        <!-- Sales -->
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <h5 class="text-success fw-bold">Sales</h5>
+                <p>Record customer sales.</p>
+                <a th:href="@{/sales}" class="btn btn-primary btn-sm">Go</a>
+            </div>
+        </div>
+
+        <!-- Sales Report -->
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <h5 class="text-success fw-bold">Sales Report</h5>
+                <p>Get the sales report.</p>
+                <a th:href="@{/sales-report}" class="btn btn-primary btn-sm">Go</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

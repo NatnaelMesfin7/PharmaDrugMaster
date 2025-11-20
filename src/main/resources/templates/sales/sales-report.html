@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Report | PharmaDrugMaster</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">PharmaDrugMaster</a>
+
+        <div class="d-flex align-items-center">
+			
+            <!-- ⭐ Dashboard Redirect -->
+            <a th:href="@{/dashboard}" class="btn btn-outline-light btn-sm me-3">Dashboard</a>        
+            <a th:href="@{/logout}" class="btn btn-light btn-sm">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="dashboard-container">
+        <h4 class="text-success mb-3">Sales Report</h4>
+
+        <!-- Filter Form -->
+        <div class="row gy-2 gx-3 align-items-end mb-4">
+            <div class="col-md-2">
+                <label class="filter-label">Start Date</label>
+                <input type="date" id="startDate" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="filter-label">End Date</label>
+                <input type="date" id="endDate" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="filter-label">Drug</label>
+                <select id="drugId" class="form-select">
+                    <option value="">All Drugs</option>
+                    <option th:each="drug : ${drugs}" th:value="${drug.id}" th:text="${drug.drugName}"></option>
+                </select>
+            </div>
+            <div class="col-md-3" th:if="${isAdmin}">
+                <label class="filter-label">Sold By (User)</label>
+                <select id="userId" class="form-select">
+                    <option value="">All Users</option>
+                    <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.username}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button id="filterBtn" class="btn btn-success w-100 mt-3 mt-md-0">Filter</button>
+            </div>
+        </div>
+
+        <!-- Spinner -->
+        <div class="spinner" id="loadingSpinner"></div>
+
+        <!-- Results Table -->
+        <div class="table-responsive mt-3">
+            <table class="table table-hover align-middle" id="salesTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Drugs Sold</th>
+                        <th>Quantities</th>
+                        <th>Total Revenue (ETB)</th>
+                        <th>Sold By</th>
+                    </tr>
+                </thead>
+                <tbody id="salesTableBody">
+                    <tr><td colspan="5" class="text-center text-muted py-3">Use filters to load sales data</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    function loadSales() {
+        const params = {
+            startDate: $("#startDate").val(),
+            endDate: $("#endDate").val(),
+            drugId: $("#drugId").val(),
+            userId: $("#userId").val()
+        };
+
+        $("#loadingSpinner").show();
+        $("#salesTableBody").html("");
+
+        $.ajax({
+            url: "/api/sales-report",
+            method: "GET",
+            data: params,
+            success: function(sales) {
+                $("#loadingSpinner").hide();
+                if (!sales || sales.length === 0) {
+                    $("#salesTableBody").html("<tr><td colspan='5' class='text-center text-muted py-3'>No records found</td></tr>");
+                    return;
+                }
+
+                let rows = "";
+                sales.forEach(sale => {
+                    let itemsList = sale.items.map(i => `${i.drugName} (${i.quantitySold})`).join("<br>");
+                    rows += `
+                        <tr>
+                            <td>${sale.saleDate}</td>
+                            <td>${itemsList}</td>
+                            <td>${sale.items.length}</td>
+                            <td>${sale.totalRevenue.toFixed(2)}</td>
+                            <td>${sale.soldBy}</td>
+                        </tr>
+                    `;
+                });
+                $("#salesTableBody").html(rows);
+            },
+            error: function() {
+                $("#loadingSpinner").hide();
+                $("#salesTableBody").html("<tr><td colspan='5' class='text-center text-danger py-3'>Error loading data</td></tr>");
+            }
+        });
+    }
+	
+	loadSales(); 
+
+    // Trigger on button click or filter changes
+    $("#filterBtn").on("click", loadSales);
+    
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dashboard | PharmaDrugMaster</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<h2>Welcome, <span th:text="${username}"></span>!</h2>
+<p>Your roles: <span th:text="${roles}"></span></p>
+
+<div th:switch="${role}">
+    <div th:case="'ADMIN'">
+        <h3>Admin Dashboard</h3>
+        <p>Manage users, roles, and system settings.</p>
+        <a th:href="@{/admin/users}">Manage Users</a>
+    </div>
+    <div th:case="'PHARMACIST'">
+        <h3>Pharmacist Dashboard</h3>
+        <p>Manage inventory and process drug registrations.</p>
+        <a th:href="@{/pharmacist/inventory}">Manage Inventory</a>
+    </div>
+    <div th:case="'INSPECTOR'">
+        <h3>Inspector Dashboard</h3>
+        <p>Review drug compliance and reports.</p>
+        <a th:href="@{/inspector/reports}">View Reports</a>
+    </div>
+    <div th:case="'USER'">
+        <h3>General Dashboard</h3>
+        <p>No specific role assigned.</p>
+    </div>
+</div>
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+</form>
+</body>
+</html>

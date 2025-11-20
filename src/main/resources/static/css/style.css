@@ -1,0 +1,166 @@
+/* =========================================================
+   PharmaDrugMaster - Unified Green Theme (Bootstrap 5)
+   Consistent styling for Login, Dashboard, Admin Pages
+   ========================================================= */
+
+/* Import Bootstrap */
+@import url('https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css');
+
+:root {
+  --primary-green: #198754;          /* Dashboard green */
+  --primary-green-dark: #146c43;
+  --light-bg: #f3f9f3;               /* Light greenish background */
+  --text-dark: #2c3e50;
+  --card-bg: #ffffff;
+  --border-radius: 12px;
+}
+
+/* ====================================
+   GENERAL PAGE STYLING
+   ==================================== */
+body {
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--light-bg);
+  color: var(--text-dark);
+  margin: 0;
+  padding: 0;
+}
+
+/* Container spacing */
+.container {
+  margin-top: 50px;
+}
+
+/* ====================================
+   NAVBAR
+   ==================================== */
+.navbar {
+  background-color: var(--primary-green) !important;
+  padding: 12px 20px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.nav-link,
+.navbar-text {
+  color: #e9ffe9 !important;
+  font-weight: 500;
+}
+
+.nav-link:hover {
+  color: #ffffff !important;
+}
+
+/* ====================================
+   AUTH FORMS (LOGIN / REGISTER)
+   ==================================== */
+.auth-container {
+  background: var(--card-bg);
+  max-width: 450px;
+  padding: 40px;
+  margin: auto;
+  border-radius: var(--border-radius);
+  border-top: 6px solid var(--primary-green);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.auth-container h2 {
+  color: var(--primary-green);
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+.auth-container .form-control {
+  border-radius: 10px;
+  border: 1px solid #b5dfb9;
+  padding: 10px;
+}
+
+.btn-login,
+.btn-primary {
+  background-color: var(--primary-green) !important;
+  border: none !important;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+}
+
+.btn-login:hover,
+.btn-primary:hover {
+  background-color: var(--primary-green-dark) !important;
+}
+
+/* ====================================
+   DASHBOARD & ADMIN CARDS
+   ==================================== */
+.dashboard-container,
+.card {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  padding: 20px;
+}
+
+.dashboard-header h2 {
+  color: var(--primary-green);
+  font-weight: 700;
+}
+
+.dashboard-card {
+  transition: 0.3s ease-in-out;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+/* ====================================
+   TABLES (User List, Drug List, etc.)
+   ==================================== */
+.table thead {
+  background-color: var(--primary-green);
+  color: white;
+}
+
+.table-hover tbody tr:hover {
+  background-color: #e5f7e5;
+}
+
+/* Badge styles */
+.badge {
+  padding: 6px 10px;
+  font-size: 13px;
+  background-color: var(--primary-green) !important;
+}
+
+/* ====================================
+   ALERTS
+   ==================================== */
+.alert {
+  border-radius: 10px;
+}
+
+/* ====================================
+   FOOTER
+   ==================================== */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-dark);
+  opacity: 0.7;
+  margin-top: 40px;
+}
+.alert-badge {
+            font-size: 0.8rem;
+            padding: 3px 7px;
+            border-radius: 50%;
+        }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">PharmaDrugMaster</a>
+
+        <div class="text-white">
+            Welcome, <b th:text="${username}"></b> | Role: <b th:text="${role}"></b>
+            <a th:href="@{/logout}" class="btn btn-light btn-sm ms-3">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Dashboard -->
+<div class="container mt-5 dashboard-container">
+
+    <div class="dashboard-header mb-4">
+        <h2>Admin Dashboard</h2>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Users -->
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <h5 class="text-success fw-bold">Manage Users</h5>
+                <p>Register, edit or delete users.</p>
+                <a th:href="@{/users}" class="btn btn-primary btn-sm">Go</a>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <h5 class="text-success fw-bold">Manage Drug Category</h5>
+                <p>Add or remove drug categories.</p>
+                <a th:href="@{/drugcategories}" class="btn btn-primary btn-sm">Go</a>
+            </div>
+        </div>
+
+        <!-- Suppliers -->
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <h5 class="text-success fw-bold">Manage Suppliers</h5>
+                <p>Add, edit, or remove suppliers.</p>
+                <a th:href="@{/drugsuppliers}" class="btn btn-primary btn-sm">Go</a>
+            </div>
+        </div>
+
+        <!-- Sales Report -->
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <h5 class="text-success fw-bold">Sales Report</h5>
+                <p>View all sales.</p>
+                <a th:href="@{/sales-report}" class="btn btn-primary btn-sm">Go</a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

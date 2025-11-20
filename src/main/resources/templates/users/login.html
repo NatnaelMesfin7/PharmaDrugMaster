@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | PharmaDrugMaster</title>
+
+    <!-- Unified global CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+<!-- Global Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">PharmaDrugMaster</a>
+    </div>
+</nav>
+
+<!-- Centered Login Box -->
+<div class="container" style="margin-top: 80px;">
+    <div class="auth-container">
+
+        <h2>Login</h2>
+
+        <!-- Alerts -->
+        <div th:if="${param.error}" class="alert alert-danger text-center">
+            Invalid username or password
+        </div>
+
+        <div th:if="${param.logout}" class="alert alert-success text-center">
+            You have been logged out successfully
+        </div>
+
+        <form th:action="@{/users/login}" method="post">
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mt-2">Login</button>
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>

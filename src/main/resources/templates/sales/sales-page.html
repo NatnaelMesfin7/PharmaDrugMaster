@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Drug Sales</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+	<nav class="navbar navbar-expand-lg">
+	    <div class="container-fluid">
+	        <a class="navbar-brand" href="#">PharmaDrugMaster</a>
+
+	        <div class="d-flex align-items-center">
+				<!-- 🔔 Notification Dropdown -->
+				<!-- 🔔 Alert Dropdown (only if there are notifications) -->
+						<div th:if="${not #lists.isEmpty(outOfStock) 
+						            or not #lists.isEmpty(lowStock)
+						            or not #lists.isEmpty(expired)}" class="dropdown me-3">
+
+						    <button class="btn btn-outline-light btn-sm position-relative" data-bs-toggle="dropdown">
+						        <i class="bi bi-bell fs-5"></i>
+						        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+						              th:text="${outOfStock.size() + lowStock.size() + expired.size()}">
+						        </span>
+						    </button>
+
+						    <ul class="dropdown-menu shadow-lg p-2" style="width: 300px;">
+
+						        <!-- 🔴 OUT OF STOCK -->
+						        <li class="dropdown-header text-danger fw-bold d-flex align-items-center">
+						            <i class="bi bi-x-octagon-fill me-2"></i> Out of Stock
+						        </li>
+						        <li th:each="drug : ${outOfStock}">
+						            <a class="dropdown-item text-danger d-flex justify-content-between">
+						                <span><b th:text="${drug.drugName}"></b></span>
+						                <span class="badge bg-danger">0</span>
+						            </a>
+						        </li>
+
+						        <li><hr class="dropdown-divider"></li>
+
+						        <!-- 🟡 LOW STOCK -->
+						        <li class="dropdown-header text-warning fw-bold d-flex align-items-center">
+						            <i class="bi bi-exclamation-triangle-fill me-2"></i> Low Stock
+						        </li>
+						        <li th:each="drug : ${lowStock}">
+						            <a class="dropdown-item text-warning d-flex justify-content-between">
+						                <span><b th:text="${drug.drugName}"></b></span>
+						                <span class="badge bg-warning text-dark"
+						                      th:text="${drug.quantityInStock}"></span>
+						            </a>
+						        </li>
+
+						        <li><hr class="dropdown-divider"></li>
+
+						        <!-- 🚨 EXPIRED DRUGS -->
+						        <li class="dropdown-header text-dark fw-bold d-flex align-items-center">
+						            <i class="bi bi-clock-history text-danger me-2"></i> Expired Drugs
+						        </li>
+						        <li th:each="drug : ${expired}">
+						            <a class="dropdown-item text-danger">
+						                <div class="fw-bold" th:text="${drug.drugName}"></div>
+						                <small>
+						                    <b>Expired:</b>
+						                    <span th:text="${#temporals.format(drug.expiryDate, 'yyyy-MM-dd')}"></span>
+						                </small>
+						            </a>
+						        </li>
+
+						    </ul>
+						</div>
+	            <!-- ⭐ Dashboard Redirect -->
+	            <a th:href="@{/dashboard}" class="btn btn-outline-light btn-sm me-3">Dashboard</a>        
+	            <a th:href="@{/logout}" class="btn btn-light btn-sm">Logout</a>
+	        </div>
+	    </div>
+	</nav>
+<div class="container mt-4">
+    <div class="row">
+
+        <!-- Available Drugs Section -->
+        <div class="col-md-8">
+            <div class="dashboard-container">
+                <h4 class="mb-3 text-success">Available Drugs</h4>
+
+                <input id="searchDrug" class="form-control mb-3" placeholder="Search drug by name...">
+
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Supplier</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Qty</th>
+                            <th>Add</th>
+                        </tr>
+                    </thead>
+                    <tbody id="drugList">
+                        <tr th:each="drug : ${drugs}">
+                            <td th:text="${drug.name}"></td>
+                            <td th:text="${drug.categoryName}"></td>
+                            <td th:text="${drug.supplierName}"></td>
+                            <td th:text="${drug.price}"></td>
+                            <td th:text="${drug.quantity}"></td>
+                            <td>
+                                <input type="number" min="1" value="1" class="form-control form-control-sm drugQtyInput" style="width:70px;">
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-success addToCartBtn"
+                                        th:data-id="${drug.id}"
+                                        th:data-name="${drug.name}"
+                                        th:data-price="${drug.price}">
+                                    Add
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cart Section -->
+        <div class="col-md-4">
+            <div class="dashboard-container">
+                <h4 class="mb-3 text-success">Cart</h4>
+                <table class="table table-striped" id="cartTable">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <hr>
+                <h5>Total: <span id="totalPrice">0.00</span> ETB</h5>
+                <button id="checkoutBtn" class="btn btn-primary w-100 mt-2" data-bs-toggle="modal" data-bs-target="#checkoutModal">Checkout</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Checkout Confirmation Modal -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title" id="checkoutModalLabel">Confirm Sale</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Please confirm you want to complete this sale.</p>
+        <div id="checkoutSummary" class="mb-3"></div>
+        <p><b>Total:</b> <span id="confirmTotal">0.00 ETB</span></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button id="confirmCheckout" type="button" class="btn btn-primary">Confirm & Complete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let cart = [];
+
+// render cart table
+function renderCart() {
+    let tbody = $("#cartTable tbody");
+    tbody.empty();
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        let subtotal = item.pricePerUnit * item.quantity;
+        total += subtotal;
+        tbody.append(`
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.quantity}</td>
+                <td>${subtotal.toFixed(2)}</td>
+                <td><button class="btn btn-sm btn-danger removeBtn" data-index="${index}">×</button></td>
+            </tr>
+        `);
+    });
+
+    $("#totalPrice").text(total.toFixed(2));
+}
+
+// Add to cart or update existing item
+$(document).on("click", ".addToCartBtn", function() {
+    let row = $(this).closest("tr");
+    let drugId = $(this).data("id");
+    let name = $(this).data("name");
+    let pricePerUnit = parseFloat($(this).data("price"));
+    let quantity = parseInt(row.find(".drugQtyInput").val()) || 1;
+
+    let existing = cart.find(item => item.drugId === drugId);
+    if (existing) {
+        existing.quantity += quantity;
+    } else {
+        cart.push({ drugId, name, pricePerUnit, quantity });
+    }
+    renderCart();
+});
+
+// Remove item
+$(document).on("click", ".removeBtn", function() {
+    let index = $(this).data("index");
+    cart.splice(index, 1);
+    renderCart();
+});
+
+// Search
+$("#searchDrug").on("keyup", function() {
+    let value = $(this).val().toLowerCase();
+    $("#drugList tr").filter(function() {
+        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+    });
+});
+
+// Open checkout modal with summary
+$("#checkoutBtn").on("click", function() {
+    if (cart.length === 0) {
+        alert("Your cart is empty.");
+        return;
+    }
+
+    let summaryHtml = "<ul class='list-group'>";
+    let total = 0;
+    cart.forEach(item => {
+        let sub = item.pricePerUnit * item.quantity;
+        total += sub;
+        summaryHtml += `<li class='list-group-item d-flex justify-content-between'>
+            ${item.name} x${item.quantity} <span>${sub.toFixed(2)} ETB</span>
+        </li>`;
+    });
+    summaryHtml += "</ul>";
+
+    $("#checkoutSummary").html(summaryHtml);
+    $("#confirmTotal").text(total.toFixed(2) + " ETB");
+});
+
+// Confirm checkout
+$("#confirmCheckout").on("click", function() {
+    $.ajax({
+        url: '/sales/checkout',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(cart),
+        success: function() {
+            $("#checkoutModal").modal('hide');
+            alert("Sale completed successfully!");
+            cart = [];
+            renderCart();
+			location.reload();
+        },
+        error: function(xhr) {
+            alert("Error processing sale: " + xhr.responseText);
+        }
+    });
+});
+
+
+// Function to update Add button states
+function updateAddButtonStates() {
+    $("#drugList tr").each(function () {
+        let row = $(this);
+        let stock = parseInt(row.find("td:nth-child(5)").text()) || 0; 
+        let qtyInput = parseInt(row.find(".drugQtyInput").val()) || 0;
+        let drugId = row.find(".addToCartBtn").data("id");
+
+        // find existing quantity in cart
+        let existing = cart.find(item => item.drugId === drugId);
+        let cartQty = existing ? existing.quantity : 0;
+
+        let addBtn = row.find(".addToCartBtn");
+
+        // Disable if cart qty + entered qty > stock
+        if ((qtyInput + cartQty) > stock || qtyInput <= 0) {
+            addBtn.prop("disabled", true).addClass("btn-secondary").removeClass("btn-success");
+        } else {
+            addBtn.prop("disabled", false).addClass("btn-success").removeClass("btn-secondary");
+        }
+    });
+}
+
+// Re-check on qty input change
+$(document).on("input", ".drugQtyInput", function () {
+    updateAddButtonStates();
+});
+
+// Re-check after adding to cart
+$(document).on("click", ".addToCartBtn", function () {
+    setTimeout(updateAddButtonStates, 100);
+});
+
+// Re-check after removing from cart
+$(document).on("click", ".removeBtn", function () {
+    setTimeout(updateAddButtonStates, 100);
+});
+
+// initialize on page load
+$(document).ready(function () {
+    updateAddButtonStates();
+});
+
+</script>
+
+</body>
+</html>
